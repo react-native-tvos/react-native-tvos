@@ -270,23 +270,24 @@ static BOOL RCTLayerTransformCollapsesAxis(CALayer *layer)
   }
 }
 
-- (RCTSurfaceHostingProxyRootView *)containingRootView
+/// The nearest view, starting at `self`, that holds the preferred focus of the views inside it: the
+/// root view, or the view of the modal that contains `self`.
+- (UIView<RCTTVFocusRoot> *)containingRootView
 {
   UIView *rootview = self;
-  if ([rootview class] == [RCTSurfaceHostingProxyRootView class]) {
-    return (RCTSurfaceHostingProxyRootView *)rootview;
-  }
-  do {
+  while (rootview != nil && ![rootview conformsToProtocol:@protocol(RCTTVFocusRoot)]) {
     rootview = [rootview superview];
-  } while (([rootview class] != [RCTSurfaceHostingProxyRootView class]) && rootview != nil);
-  return (RCTSurfaceHostingProxyRootView *)rootview;
+  }
+  return (UIView<RCTTVFocusRoot> *)rootview;
 }
 
 /// Handles self-focusing logic. Shouldn't be used directly, use `requestFocusSelf` method instead.
--(bool)focusSelf {
-  RCTSurfaceHostingProxyRootView *rootview = [self containingRootView];
-  if (rootview == nil) return false;
-  
+- (bool)focusSelf
+{
+  UIView<RCTTVFocusRoot> *rootview = [self containingRootView];
+  if (rootview == nil)
+    return false;
+
   if (self.focusGuide != nil) {
     rootview.reactPreferredFocusEnvironments = self.focusGuide.preferredFocusEnvironments;
   } else {
@@ -758,7 +759,7 @@ static BOOL RCTLayerTransformCollapsesAxis(CALayer *layer)
     }
     NSArray *destinationTags = (NSArray<NSNumber *> *)args[0];
     NSMutableArray *destinations = [NSMutableArray new];
-    RCTSurfaceHostingProxyRootView *rootView = [self containingRootView];
+    UIView<RCTTVFocusRoot> *rootView = [self containingRootView];
     for (NSNumber *tag in destinationTags) {
       UIView *view = [rootView viewWithTag:[tag intValue]];
       if (view != nil) {
@@ -1400,7 +1401,7 @@ static BOOL RCTLayerTransformCollapsesAxis(CALayer *layer)
   
 #if TARGET_OS_TV
   if (_hasTVPreferredFocus) {
-    RCTSurfaceHostingProxyRootView *rootview = [self containingRootView];
+    UIView<RCTTVFocusRoot> *rootview = [self containingRootView];
     if (rootview != nil && rootview.reactPreferredFocusedView != self) {
       [self requestFocusSelf];
     }
@@ -2536,7 +2537,7 @@ static NSString *RCTRecursiveAccessibilityLabel(UIView *view)
   [viewToFocus becomeFirstResponder];
 
 #if TARGET_OS_TV
-  RCTSurfaceHostingProxyRootView *rootView = [self containingRootView];
+  UIView<RCTTVFocusRoot> *rootView = [self containingRootView];
   if (rootView == nil) {
     return;
   }

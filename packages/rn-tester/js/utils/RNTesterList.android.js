@@ -202,6 +202,11 @@ const APIs: Array<RNTesterModuleInfo> = (
       module: require('../examples/TVFocusGuide/TVFocusGuideAutoFocusExample'),
     },
     {
+      key: 'TVModalFocusExample',
+      category: 'TV',
+      module: require('../examples/TVModalFocus/TVModalFocusExample'),
+    },
+    {
       key: 'AccessibilityExample',
       category: 'Basic',
       module: require('../examples/Accessibility/AccessibilityExample'),

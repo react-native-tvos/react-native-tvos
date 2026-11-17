@@ -208,6 +208,12 @@ const APIs: Array<RNTesterModuleInfo> = (
       supportsTVOS: true,
     },
     {
+      key: 'TVModalFocusExample',
+      category: 'TV',
+      module: require('../examples/TVModalFocus/TVModalFocusExample'),
+      supportsTVOS: true,
+    },
+    {
       key: 'TVFocusEnterLeaveExample',
       category: 'TV',
       module: require('../examples/FocusEventsExample/FocusEnterLeaveExample'),
