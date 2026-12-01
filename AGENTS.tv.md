@@ -4,6 +4,21 @@ This repository is a fork of React Native that adds Apple TV and Android TV supp
 
 GitHub Actions are disabled in this repository. CI, builds and releases run on EAS Workflows, from the EAS project in [`tools/rntv-workflows`](tools/rntv-workflows).
 
+## Branches
+
+- `main`: New development. PRs go to `main`.
+- `tvos-v0.xx.0`: The maintenance branch for all releases of one minor version, such as `tvos-v0.88.0` for every 0.88 release. It comes from the React Native `0.xx-stable` branch, with the TV commits added. A fix for a released minor version goes to this branch.
+- `release-<version>`: The branch of one release, such as `release-0.88.1-0`. It is cut from the maintenance branch of its minor version.
+
+## TV code
+
+- Apple TV changes in native code are inside `TARGET_OS_TV`, in the code that iOS and tvOS share. Android TV changes are mostly focus navigation, in the code that Android phone and Android TV share.
+- JavaScript detects TV with `Platform.isTV`, and Apple TV only with `Platform.isTVOS`.
+- TV APIs are typed in the Flow sources, like the rest of the public API, and their TypeScript types are generated (see [`AGENTS.md`](AGENTS.md)). `packages/react-native/types_DEPRECATED` holds the old hand-written types, including `public/ReactNativeTVTypes.d.ts`; new TV types do not go there.
+- The Android artifacts and the iOS and tvOS precompiled frameworks are published to Maven in the `io.github.react-native-tvos` group, not `com.facebook.react`.
+- An app `Podfile` has one target, iOS or tvOS, not both.
+- The [`README.md`](README.md) documents the TV APIs for app developers: focus, `TVFocusGuideView`, the TV ScrollView props and `TVEventHandler`.
+
 ## EAS workflows
 
 Run `eas` commands from `tools/rntv-workflows`.
@@ -38,7 +53,7 @@ tools/rntv-workflows/src/download-workflow-artifacts.ts <runId> --include all --
 
 A release goes through these steps. Each one creates or publishes something, so an agent does them only when the maintainer asks, and runs the dry run first.
 
-1. Start `cut-release-branch.yml` with `release` set to the version, such as `0.89.0-0`. It creates `release-<version>`, and the push starts `run-release-builds.yml`.
+1. Start `cut-release-branch.yml` on the maintenance branch of the minor version, with `release` set to the version: `eas workflow:run cut-release-branch.yml --ref tvos-v0.89.0 -F release=0.89.0-0 < /dev/null`. It creates `release-<version>` from that branch, and the push starts `run-release-builds.yml`.
 2. From `tools/rntv-workflows`, run `npx tsx src/start-release.ts <runId> --non-interactive --dry-run`, with the ID of the successful `run-release-builds.yml` run. Without `--dry-run`, it starts `create-release.yml`. Options:
    - `--latest` marks the release as the latest; it is rejected for a prerelease.
    - `--npm-tag <tag>` overrides the npm dist-tag: `next` for a prerelease, `<major>.<minor>-stable` otherwise.
