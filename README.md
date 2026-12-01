@@ -2,11 +2,11 @@
 
 Apple TV and Android TV support for React Native are maintained here and in the corresponding `react-native-tvos` npm package, and not in the [core repo](https://github.com/react/react-native/).  This is a full fork of the main repository, with only the changes needed to support Apple TV and Android TV.
 
-Releases of `react-native-tvos` will be based on a public release of `react-native`; e.g. the 0.81.0-0 release of this package will be derived from the 0.81.0 release of `react-native`. All releases of this repo will follow the 0.xx.x-y format, where x digits are from a specific RN core release, and y represents the additional versioning from this repo.
+Releases of `react-native-tvos` are based on public releases of `react-native`; for example, the 0.81.0-0 release of this package is derived from the 0.81.0 release of `react-native`. Releases follow the 0.xx.x-y format, where the x digits are from a React Native core release, and y is the additional versioning from this repo.
 
-Releases will be published on npmjs.org and you may find the latest release version here: https://www.npmjs.com/package/react-native-tvos?activeTab=versions or use the tag `@latest`
+Releases are published on npmjs.org. You can find the latest release version here: https://www.npmjs.com/package/react-native-tvos?activeTab=versions or use the tag `@latest`.
 
-You will find the relevant tvOS support and maintenance within the branches marked `tvos-v0.xx.x`;   
+New development happens on `main`. Each minor version has a maintenance branch, `tvos-v0.xx.0`, which comes from the React Native `0.xx-stable` branch with the TV commits added. Each release has its own `release-0.xx.x-y` branch, cut from the maintenance branch of its minor version.
 
 To build your project for Apple TV, you should change your `package.json` imports to import `react-native` as follows, so that this package is used instead of the core react-native package.
 
@@ -29,28 +29,11 @@ This README covers only TV-specific features. For more general documentation and
 
 React Native TV fully implements the new architecture, identically to the core repo. You can read more about it in this blog post from the RN core team: [The New Architecture Is Here](https://reactnative.dev/blog/2024/10/23/the-new-architecture-is-here)
 
-If, for any reason, the New Architecture is not behaving properly in your application, there is always the option to opt-out from it until you are ready to turn it on again.
-
-To opt-out from the New Architecture:
-
-- _Expo apps_: See [Expo's documentation](https://docs.expo.dev/guides/new-architecture/#disable-the-new-architecture-in-an-existing-project).
-
-- _Apple TV_: You can reinstall the dependencies by running the command:
-
-```sh
-RCT_NEW_ARCH_ENABLED=0 bundle exec pod install
-```
-
-- _Android TV_: On Android, modify the android/gradle.properties file and turn off the newArchEnabled flag, then do a clean rebuild:
-
-```diff
--newArchEnabled=true
-+newArchEnabled=false
-```
+Since React Native 0.82, the New Architecture is the only architecture, and it cannot be turned off.
 
 ### Typescript
 
-Typescript types for TV-specific components and APIs have been added to `types/public`. This repo is also generating types for the new API [currently in development by the core team](https://reactnative.dev/blog/2025/06/12/moving-towards-a-stable-javascript-api).
+TypeScript types for the TV-specific components and APIs are generated from the Flow sources, like the rest of the [React Native JavaScript API](https://reactnative.dev/blog/2025/06/12/moving-towards-a-stable-javascript-api), and are included in the package.
 
 ## React Native core library precompiled framework for iOS and tvOS
 
@@ -63,7 +46,7 @@ Builds using the above framework also require the precompiled ReactNativeDepende
 
 TV device support has been implemented with the intention of making existing React Native applications "just work" on TV, with few or no changes needed in the JavaScript code for the applications.
 
-The RNTester app supports iOS, Apple TV, Android, and Android TV.  In this repo, `RNTester/Podfile` and `RNTester/RNTesterPods.xcodeproj` have been modified to work for tvOS.
+The RNTester app supports iOS, Apple TV, Android, and Android TV.  In this repo, `packages/rn-tester/Podfile` and `packages/rn-tester/RNTesterPods.xcodeproj` have been modified to work for tvOS.
 
 Minimum operating system versions:
 
@@ -118,7 +101,7 @@ npx react-native run-android --device tv_api_31
 
 ## How to support TV specific file extensions
 
-The template contains an [example Metro configuration](https://github.com/react-native-tvos/react-native-template-typescript-tv/blob/main/template/metro.config.js) that allows Metro to resolve application source files with TV-specific code, indicated by specific file extensions (e.g. `*.ios.tv.tsx`, `*.android.tv.tsx`, `*.tv.tsx`). The config will work the same way with the other standard source file extensions (`.js`, etc.), as documented in [Metro docs](https://metrobundler.dev/docs/configuration/#sourceexts)
+The template contains an [example Metro configuration](https://github.com/react-native-tvos/template-tv/blob/main/template/metro.config.js) that allows Metro to resolve application source files with TV-specific code, indicated by specific file extensions (e.g. `*.ios.tv.tsx`, `*.android.tv.tsx`, `*.tv.tsx`). The config will work the same way with the other standard source file extensions (`.js`, etc.), as documented in [Metro docs](https://metrobundler.dev/docs/configuration/#sourceexts)
 
 When this is enabled, Metro will resolve files in the following order of preference (and similarly for the other supported file extensions):
 
@@ -134,12 +117,13 @@ This config is not enabled by default, since it will impact bundling performance
 - _JavaScript layer_: Support for TV has been added to the `Platform` React Native API.
 
 ```javascript
-var Platform = require('Platform');
-var running_on_tv = Platform.isTV;
+import {Platform} from 'react-native';
+
+const running_on_tv = Platform.isTV;
 
 // If you want to be more specific and only detect devices running tvOS
 // (but no Android TV devices) you can use:
-var running_on_apple_tv = Platform.isTVOS;
+const running_on_apple_tv = Platform.isTVOS;
 ```
 
 - _Common codebase for iOS and tvOS_: Since tvOS and iOS share most Objective-C and JavaScript code in common, most documentation for iOS applies equally to tvOS. Apple TV specific changes in native code are all wrapped by the TARGET_OS_TV define. These include changes to suppress APIs that are not supported on tvOS (e.g. web views, sliders, switches, status bar, etc.), and changes to support user input from the TV remote or keyboard.
@@ -196,20 +180,20 @@ const TVEventHandlerView: () => React.Node = () => {
 // Class based component
 
 class Game2048 extends React.Component {
-  _tvEventHandlerSubscription: EventSubscription || undefined;
+  _tvEventHandlerSubscription: ?EventSubscription;
 
   _enableTVEventHandler() {
-    this._tvEventHandlerSubscription = TVEventHandler.addListener(function(evt) {
+    this._tvEventHandlerSubscription = TVEventHandler.addListener(evt => {
       if (evt && evt.eventType === 'right') {
-        cmp.setState({board: cmp.state.board.move(2)});
-      } else if(evt && evt.eventType === 'up') {
-        cmp.setState({board: cmp.state.board.move(1)});
-      } else if(evt && evt.eventType === 'left') {
-        cmp.setState({board: cmp.state.board.move(0)});
-      } else if(evt && evt.eventType === 'down') {
-        cmp.setState({board: cmp.state.board.move(3)});
-      } else if(evt && evt.eventType === 'playPause') {
-        cmp.restartGame();
+        this.setState({board: this.state.board.move(2)});
+      } else if (evt && evt.eventType === 'up') {
+        this.setState({board: this.state.board.move(1)});
+      } else if (evt && evt.eventType === 'left') {
+        this.setState({board: this.state.board.move(0)});
+      } else if (evt && evt.eventType === 'down') {
+        this.setState({board: this.state.board.move(3)});
+      } else if (evt && evt.eventType === 'playPause') {
+        this.restartGame();
       }
     });
   }
@@ -228,6 +212,7 @@ class Game2048 extends React.Component {
   componentWillUnmount() {
     this._disableTVEventHandler();
   }
+}
 ```
 
 - _LogBox_: The LogBox error/warning display (which replaced YellowBox in 0.63) is working as expected on TV platforms, after a few adjustments to make the controls accessible to the focus engine.
@@ -254,7 +239,7 @@ class Game2048 extends React.Component {
   | destinations | any[]? | Array of `Component`s to register as destinations of the FocusGuideView |
   | autoFocus | boolean? | If true, `TVFocusGuide` will automatically manage focus for you. It will redirect the focus to the first focusable child on the first visit. It also remembers the last focused child and redirects the focus to it on the subsequent visits. `destinations` prop takes precedence over this prop when used together. |
   | focusable | boolean? | When set to false, this view and all its subviews will be NOT focusable. |
-  | trapFocus* (Up, Down, Left, Right) | Prevents focus escaping from the container for the given directions. |
+  | trapFocus* (Up, Down, Left, Right) | boolean? | Prevents focus escaping from the container for the given directions. |
   | onFocusEnter | function? | Fires once when focus enters the FocusGuideView's subtree from outside. Unlike `onFocus`, it does not fire again when focus moves between descendants. |
   | onFocusLeave | function? | Fires once when focus leaves the FocusGuideView's subtree entirely. Does not fire when focus moves between descendants. |
   
@@ -268,7 +253,7 @@ class Game2048 extends React.Component {
 
   | Prop (ScrollView) | Value | Description |
   |---|---|---|
-  | snapToAlignment | `'item'` | Enables per-item snap alignment (TV only). Requires `snapToInterval` to be set. |
+  | snapToAlignment | `'item'` | Enables per-item snap alignment (TV only). Does not need `snapToInterval`; when it is set, the item offset is rounded down to a multiple of the interval. |
   | snapToItemPadding | number? | Extra padding (in dp/pt) applied around items when snapping. Only used with `snapToAlignment="item"`. |
 
   | Prop (View) | Value | Description |
@@ -334,7 +319,7 @@ class Game2048 extends React.Component {
 
   - _Interaction with existing ScrollView props_: The TV scroll props build on top of existing React Native ScrollView behavior. Here is how they interact:
 
-    - `snapToAlignment="item"` does not require `snapToInterval` to be set. It works as a standalone snapping mode where each child's `scrollSnapAlign` or `scrollSnapOffset` determines the snap position. If `snapToInterval` is also set, the interval is applied as an additional constraint after the item offset is computed.
+    - `snapToAlignment="item"` does not require `snapToInterval` to be set. It works as a standalone snapping mode where each child's `scrollSnapAlign` or `scrollSnapOffset` determines the snap position. If `snapToInterval` is also set, the item offset is rounded down to a multiple of the interval after it is computed.
     - `scrollSnapOffset` ignores `snapToItemPadding`. The padding is a global value applied to `scrollSnapAlign` cases; `scrollSnapOffset` is itself a per-item pixel offset that fully specifies where the item lands.
     - `snapToAlignment="item"` should not be combined with `pagingEnabled`. Both attempt to control scroll positioning independently, which leads to unpredictable behavior. Use one or the other.
     - `snapToStart` and `snapToEnd` work independently of `snapToAlignment="item"`. They control edge behavior during swipe/drag momentum (whether the scroll view snaps to the first or last position), but do not affect focus driven item snapping.
@@ -344,7 +329,7 @@ class Game2048 extends React.Component {
     - `scrollAnimationDuration` and `scrollAnimationEasing` have no effect when `scrollAnimationEnabled={false}`, since there is no animation left to time.
 
   - _VirtualizedList_: We extend `VirtualizedList` to make virtualization work well with focus management in mind. All of the improvements that we made are automatically available to all the VirtualizedList based components such as `FlatList`.
-    - Defaults: VirtualizeList contents are automatically wrapped with a `TVFocusGuideView` with `trapFocus*` properties enabled depending on the orientation of the list. This default makes sure that focus doesn't leave the list accidentally due to a virtualization issue etc. until reaching the beginning or the end of the list.
+    - Defaults: VirtualizedList contents are automatically wrapped with a `TVFocusGuideView` with `trapFocus*` properties enabled depending on the orientation of the list. This default makes sure that focus doesn't leave the list accidentally due to a virtualization issue etc. until reaching the beginning or the end of the list.
     - New Props:
 
   | Prop | Value | Description | 
