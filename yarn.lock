@@ -3192,6 +3192,14 @@
     "@babel/traverse" "^7.25.3"
     "@react-native/codegen" "0.79.6"
 
+"@react-native/babel-plugin-codegen@0.89.0-rc.5":
+  version "0.89.0-rc.5"
+  resolved "https://registry.yarnpkg.com/@react-native/babel-plugin-codegen/-/babel-plugin-codegen-0.89.0-rc.5.tgz#1ec79ab6a374831ca506a5a4376782748446324e"
+  integrity sha512-1eWTRAmFaGfZMo9+OGRfNuq1a9cAh6lG6Y8+A+30YO1qGT9vbb4hwkqPFLw8y/vDmQLHO7Piv98+nKusvIWt7A==
+  dependencies:
+    "@babel/traverse" "^7.29.10"
+    "@react-native/codegen" "0.89.0-rc.5"
+
 "@react-native/babel-preset@0.79.6":
   version "0.79.6"
   resolved "https://registry.yarnpkg.com/@react-native/babel-preset/-/babel-preset-0.79.6.tgz#bc0e94a0b3403d237a60902161587ff90205835c"
@@ -3241,6 +3249,41 @@
     "@react-native/babel-plugin-codegen" "0.79.6"
     babel-plugin-syntax-hermes-parser "0.25.1"
     babel-plugin-transform-flow-enums "^0.0.2"
+    react-refresh "^0.14.0"
+
+"@react-native/babel-preset@0.89.0-rc.5":
+  version "0.89.0-rc.5"
+  resolved "https://registry.yarnpkg.com/@react-native/babel-preset/-/babel-preset-0.89.0-rc.5.tgz#9359ec19d8f963c3364c4d4710a7ab3db1f2caa0"
+  integrity sha512-4sBy6ZitLVvgWIuWz85oBaa4gRdqkgHNUVs5v8oVEag1EeWC8JkisJaPE9OFU4kvBkubOUYc58CUY/P6yOlgCw==
+  dependencies:
+    "@babel/core" "^7.25.2"
+    "@babel/plugin-proposal-export-default-from" "^7.24.7"
+    "@babel/plugin-syntax-dynamic-import" "^7.8.3"
+    "@babel/plugin-syntax-export-default-from" "^7.24.7"
+    "@babel/plugin-syntax-nullish-coalescing-operator" "^7.8.3"
+    "@babel/plugin-syntax-optional-chaining" "^7.8.3"
+    "@babel/plugin-transform-async-generator-functions" "^7.25.4"
+    "@babel/plugin-transform-async-to-generator" "^7.24.7"
+    "@babel/plugin-transform-block-scoping" "^7.25.0"
+    "@babel/plugin-transform-class-properties" "^7.25.4"
+    "@babel/plugin-transform-classes" "^7.25.4"
+    "@babel/plugin-transform-destructuring" "^7.24.8"
+    "@babel/plugin-transform-flow-strip-types" "^7.25.2"
+    "@babel/plugin-transform-modules-commonjs" "^7.24.8"
+    "@babel/plugin-transform-named-capturing-groups-regex" "^7.24.7"
+    "@babel/plugin-transform-private-methods" "^7.24.7"
+    "@babel/plugin-transform-private-property-in-object" "^7.24.7"
+    "@babel/plugin-transform-react-display-name" "^7.24.7"
+    "@babel/plugin-transform-react-jsx" "^7.25.2"
+    "@babel/plugin-transform-react-jsx-self" "^7.24.7"
+    "@babel/plugin-transform-react-jsx-source" "^7.24.7"
+    "@babel/plugin-transform-runtime" "^7.24.7"
+    "@babel/plugin-transform-typescript" "^7.25.2"
+    "@babel/plugin-transform-unicode-property-regex" "^7.25.9"
+    "@babel/plugin-transform-unicode-regex" "^7.24.7"
+    "@react-native/babel-plugin-codegen" "0.89.0-rc.5"
+    babel-plugin-transform-flow-enums "^0.0.2"
+    flow-parser "0.336.0"
     react-refresh "^0.14.0"
 
 "@react-native/codegen@0.79.6":
