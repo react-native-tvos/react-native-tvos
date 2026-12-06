@@ -7325,10 +7325,10 @@ hasown@^2.0.3:
   dependencies:
     function-bind "^1.1.2"
 
-hermes-compiler@260318099.0.8:
-  version "260318099.0.8"
-  resolved "https://registry.yarnpkg.com/hermes-compiler/-/hermes-compiler-260318099.0.8.tgz#82d3c39c0f89ca90b880538843b00be3c7a6cb86"
-  integrity sha512-gRG9IqjGkWs6QRdIUurtRUbB3M+RboPRcYtsu03EOSypzQZwusYoZK7F2YdAXPowNUU3Ur3xRlvdjA1tukRbQg==
+hermes-compiler@260318099.0.9:
+  version "260318099.0.9"
+  resolved "https://registry.yarnpkg.com/hermes-compiler/-/hermes-compiler-260318099.0.9.tgz#a6629db7761faaccca15bcbbab0cee14e337845a"
+  integrity sha512-nr70mKlNGwd88hfoo8tto9tGI6eqkFwX2Jx14q4+zfWCgbEX9wjHcGh1LnCtcg+KxDdctBfkJ8aSjuZ8Micmug==
 
 hermes-estree@0.25.1:
   version "0.25.1"

@@ -1,6 +1,6 @@
 {
   "name": "react-native",
-  "version": "0.89.0-rc.2",
+  "version": "0.89.0-rc.5",
   "description": "A framework for building native apps using React",
   "license": "MIT",
   "repository": {
@@ -155,18 +155,18 @@
     }
   },
   "dependencies": {
-    "@react-native/asset-utils": "0.89.0-rc.2",
-    "@react-native/codegen": "0.89.0-rc.2",
-    "@react-native/community-cli-plugin": "0.89.0-rc.2",
-    "@react-native/gradle-plugin": "0.89.0-rc.2",
-    "@react-native/normalize-colors": "0.89.0-rc.2",
-    "@react-native/virtualized-lists": "0.89.0-rc.2",
+    "@react-native/asset-utils": "0.89.0-rc.5",
+    "@react-native/codegen": "0.89.0-rc.5",
+    "@react-native/community-cli-plugin": "0.89.0-rc.5",
+    "@react-native/gradle-plugin": "0.89.0-rc.5",
+    "@react-native/normalize-colors": "0.89.0-rc.5",
+    "@react-native/virtualized-lists": "0.89.0-rc.5",
     "anser": "^1.4.9",
     "ansi-regex": "^5.0.0",
     "base64-js": "^1.5.1",
     "flow-enums-runtime": "^0.0.6",
     "flow-parser": "0.336.0",
-    "hermes-compiler": "260318099.0.8",
+    "hermes-compiler": "260318099.0.9",
     "invariant": "^2.2.4",
     "memoize-one": "^6.0.0",
     "metro-runtime": "^0.88.0",

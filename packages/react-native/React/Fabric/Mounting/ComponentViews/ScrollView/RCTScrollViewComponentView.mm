@@ -10,6 +10,7 @@
 #import <React/RCTAssert.h>
 #import <React/RCTConstants.h>
 #import <React/RCTScrollEvent.h>
+#import <React/RCTUtils.h>
 
 #import <react/featureflags/ReactNativeFeatureFlags.h>
 #import <react/renderer/components/scrollview/RCTComponentViewHelpers.h>
@@ -91,6 +92,37 @@ RCTSendScrollEventForNativeAnimations_DEPRECATED(UIScrollView *scrollView, NSInt
   [[NSNotificationCenter defaultCenter] postNotificationName:RCTNotifyEventDispatcherObserversOfEvent_DEPRECATED
                                                       object:nil
                                                     userInfo:userInfo];
+}
+
+/*
+ * Whether React Native pads the content container by the safe area across the scrollable axis. Along-axis insets
+ * still come from UIKit for every value except `never`.
+ */
+static BOOL RCTPadsContentForSafeArea(ContentInsetAdjustmentBehavior contentInsetAdjustmentBehavior)
+{
+  return contentInsetAdjustmentBehavior == ContentInsetAdjustmentBehavior::Automatic ||
+      contentInsetAdjustmentBehavior == ContentInsetAdjustmentBehavior::Always;
+}
+
+static UIEdgeInsets RCTWindowSafeAreaInsetsInView(UIView *view)
+{
+  UIWindow *window = view.window;
+  if (window == nil) {
+    return UIEdgeInsetsZero;
+  }
+  UIEdgeInsets insets = window.safeAreaInsets;
+  CGRect frame = [view convertRect:view.bounds toView:nil];
+  CGRect bounds = window.bounds;
+  return UIEdgeInsetsMake(
+      MAX(0, insets.top - CGRectGetMinY(frame)),
+      MAX(0, insets.left - CGRectGetMinX(frame)),
+      MAX(0, insets.bottom - (CGRectGetMaxY(bounds) - CGRectGetMaxY(frame))),
+      MAX(0, insets.right - (CGRectGetMaxX(bounds) - CGRectGetMaxX(frame))));
+}
+
+static CGFloat RCTWindowSafeAreaContentInset(CGFloat contentInset, CGFloat windowSafeAreaInset)
+{
+  return RCTRoundPixelValue(contentInset) > RCTRoundPixelValue(windowSafeAreaInset) ? 0 : contentInset;
 }
 
 @interface RCTScrollViewComponentView () <
@@ -478,7 +510,7 @@ static inline UIViewAnimationOptions animationOptionsWithCurve(UIViewAnimationCu
       scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAlways;
     }
     ((RCTEnhancedScrollView *)_scrollView).padsContentForSafeArea =
-        contentInsetAdjustmentBehavior != ContentInsetAdjustmentBehavior::Never;
+        RCTPadsContentForSafeArea(contentInsetAdjustmentBehavior);
     _shouldUpdateContentInsetAdjustmentBehavior = NO;
   }
 
@@ -928,10 +960,14 @@ static inline UIViewAnimationOptions animationOptionsWithCurve(UIViewAnimationCu
 }
 
 /*
- * Hands the content container the safe area to lay its content out clear of, unless `contentInsetAdjustmentBehavior`
- * is `never`: the pair of insets across the scrollable axis, which it pads by, and along the axis the content inset
- * UIKit adds for the safe area, which its own padding counts toward. Content still scrolls under the system UI along
- * the axis.
+ * Hands the content container the safe area to lay its content out clear of.
+ *
+ * Along the scrollable axis, UIKit adds the safe area as a content inset unless `contentInsetAdjustmentBehavior` is
+ * `never`. On an edge where the window's safe area (the status bar, sensor housing or home indicator) alone makes up
+ * that inset, the content container's padding counts toward it. On an edge where a view controller's navigation bar,
+ * tab bar or toolbar adds to it, the padding adds on top, keeping the content's spacing from that bar.
+ *
+ * Across the axis, for `automatic` and `always`, the content container is padded by the whole safe area.
  */
 - (void)_updateContentViewSafeAreaPadding
 {
@@ -939,22 +975,29 @@ static inline UIViewAnimationOptions animationOptionsWithCurve(UIViewAnimationCu
     return;
   }
   const auto &props = static_cast<const ScrollViewProps &>(*_props);
+  auto *scrollView = (RCTEnhancedScrollView *)_scrollView;
   UIEdgeInsets padding = UIEdgeInsetsZero;
   UIEdgeInsets contentInset = UIEdgeInsetsZero;
   if (props.contentInsetAdjustmentBehavior != ContentInsetAdjustmentBehavior::Never) {
+    UIEdgeInsets adjusted = scrollView.adjustedContentInset;
+    UIEdgeInsets current = scrollView.contentInset;
+    UIEdgeInsets window = RCTWindowSafeAreaInsetsInView(scrollView);
+    if (props.horizontal) {
+      contentInset.left = RCTWindowSafeAreaContentInset(adjusted.left - current.left, window.left);
+      contentInset.right = RCTWindowSafeAreaContentInset(adjusted.right - current.right, window.right);
+    } else {
+      contentInset.top = RCTWindowSafeAreaContentInset(adjusted.top - current.top, window.top);
+      contentInset.bottom = RCTWindowSafeAreaContentInset(adjusted.bottom - current.bottom, window.bottom);
+    }
+  }
+  if (scrollView.padsContentForSafeArea) {
     UIEdgeInsets insets = self.safeAreaInsets;
-    UIEdgeInsets adjusted = _scrollView.adjustedContentInset;
-    UIEdgeInsets current = _scrollView.contentInset;
     if (props.horizontal) {
       padding.top = insets.top;
       padding.bottom = insets.bottom;
-      contentInset.left = adjusted.left - current.left;
-      contentInset.right = adjusted.right - current.right;
     } else {
       padding.left = insets.left;
       padding.right = insets.right;
-      contentInset.top = adjusted.top - current.top;
-      contentInset.bottom = adjusted.bottom - current.bottom;
     }
   }
   [(RCTScrollContentViewComponentView *)_contentView setSafeAreaPadding:padding contentInsetAdjustment:contentInset];
