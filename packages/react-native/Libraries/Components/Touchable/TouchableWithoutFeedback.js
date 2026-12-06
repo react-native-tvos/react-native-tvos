@@ -122,7 +122,13 @@ type TouchableWithoutFeedbackPropsCore = {
   style?: ?ViewStyleProp,
 };
 
-/** @build-types emit-as-interface Expo compatibility */
+/**
+ * TouchableWithoutFeedback is deprecated and will be removed in a future release.
+ * Use `Pressable` instead.
+ * @see https://reactnative.dev/docs/pressable
+ * @deprecated
+ * @build-types emit-as-interface Expo compatibility
+ */
 export type TouchableWithoutFeedbackProps = Readonly<
   TouchableWithoutFeedbackPropsCore &
     TouchableWithoutFeedbackPropsAndroid &
@@ -161,9 +167,13 @@ const PASSTHROUGH_PROPS = [
 /**
  * Do not use unless you have a very good reason. All elements that respond to press should have a visual feedback when touched.
  *
- * Supports only one child. If you need more extensive and future-proof touch handling, use `Pressable`.
+ * Supports only one child.
  *
- * @see https://reactnative.dev/docs/touchablewithoutfeedback
+ * TouchableWithoutFeedback is deprecated and will be removed in a future release.
+ * Use `Pressable` instead.
+ *
+ * @see https://reactnative.dev/docs/pressable
+ * @deprecated
  */
 export default function TouchableWithoutFeedback(
   props: TouchableWithoutFeedbackProps,
@@ -291,6 +301,5 @@ export default function TouchableWithoutFeedback(
     elementProps.accessibilityLabel = accessibilityLabel;
   }
 
-  // $FlowFixMe[incompatible-type]
   return cloneElement(element, elementProps, ...children);
 }

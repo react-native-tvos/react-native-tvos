@@ -325,6 +325,9 @@ RCT_EXPORT_MODULE()
 
 using namespace facebook::react;
 
+@interface RCTActionSheetManager () <RCTTurboModule>
+@end
+
 @implementation RCTActionSheetManager
 
 RCT_EXPORT_MODULE()

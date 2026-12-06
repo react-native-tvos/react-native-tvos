@@ -147,7 +147,7 @@
     "featureflags-check": "node ./scripts/featureflags/index.js --verify-unchanged"
   },
   "peerDependencies": {
-    "@types/react": "^19.1.1",
+    "@types/react": "^19.3.0",
     "react": "^19.3.0"
   },
   "peerDependenciesMeta": {

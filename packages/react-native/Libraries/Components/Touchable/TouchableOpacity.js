@@ -24,6 +24,11 @@ import Platform from '../../Utilities/Platform';
 import tagForComponentOrHandle from '../TV/tagForComponentOrHandle';
 import * as React from 'react';
 
+/**
+ * TouchableOpacity is deprecated and will be removed in a future release.
+ * Use `Pressable` instead.
+ * @deprecated
+ */
 export type TouchableOpacityInstance = HostInstance;
 
 type TouchableOpacityBaseProps = Readonly<{
@@ -39,6 +44,12 @@ type TouchableOpacityBaseProps = Readonly<{
   hostRef?: ?React.RefSetter<TouchableOpacityInstance>,
 }>;
 
+/**
+ * TouchableOpacity is deprecated and will be removed in a future release.
+ * Use `Pressable` instead.
+ * @see https://reactnative.dev/docs/pressable
+ * @deprecated
+ */
 export type TouchableOpacityProps = Readonly<{
   ...TouchableWithoutFeedbackProps,
   ...TVViewProps,
@@ -55,9 +66,11 @@ type TouchableOpacityState = Readonly<{
  *
  * Opacity is controlled by wrapping the children in an `Animated.View`, which is added to the view hierarchy. Be aware that this can affect layout.
  *
- * If you need more extensive and future-proof touch handling, use `Pressable`.
+ * TouchableOpacity is deprecated and will be removed in a future release.
+ * Use `Pressable` instead.
  *
- * @see https://reactnative.dev/docs/touchableopacity
+ * @see https://reactnative.dev/docs/pressable
+ * @deprecated
  */
 class TouchableOpacity extends React.Component<
   TouchableOpacityProps,
@@ -143,8 +156,6 @@ class TouchableOpacity extends React.Component<
   }
 
   _getChildStyleOpacityWithDefault(): number {
-    // $FlowFixMe[underconstrained-implicit-instantiation]
-    // $FlowFixMe[prop-missing]
     const opacity = flattenStyle(this.props.style)?.opacity;
     return typeof opacity === 'number' ? opacity : 1;
   }
@@ -228,7 +239,6 @@ class TouchableOpacity extends React.Component<
         }
         tvParallaxProperties={this.props.tvParallaxProperties}
         hitSlop={this.props.hitSlop}
-        // $FlowFixMe[prop-missing]
         ref={this.props.hostRef}
         {...eventHandlers}>
         {this.props.children}
@@ -250,11 +260,7 @@ class TouchableOpacity extends React.Component<
     this.state.pressability.configure(this._createPressabilityConfig());
     if (
       this.props.disabled !== prevProps.disabled ||
-      // $FlowFixMe[underconstrained-implicit-instantiation]
-      // $FlowFixMe[prop-missing]
       flattenStyle(prevProps.style)?.opacity !==
-        // $FlowFixMe[underconstrained-implicit-instantiation]
-        // $FlowFixMe[prop-missing]
         flattenStyle(this.props.style)?.opacity
     ) {
       this._opacityInactive(250);
@@ -267,6 +273,15 @@ class TouchableOpacity extends React.Component<
   }
 }
 
+/**
+ * A wrapper for making views respond properly to touches. On press down, the opacity of the wrapped view is decreased, dimming it.
+ *
+ * TouchableOpacity is deprecated and will be removed in a future release.
+ * Use `Pressable` instead.
+ *
+ * @see https://reactnative.dev/docs/pressable
+ * @deprecated
+ */
 const Touchable: component(
   ref?: React.RefSetter<TouchableOpacityInstance>,
   ...props: TouchableOpacityProps

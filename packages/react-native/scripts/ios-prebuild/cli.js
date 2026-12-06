@@ -24,7 +24,7 @@ const platforms /*: ReadonlyArray<Platform> */ = [
 
 // CI can't use commas in cache keys, so 'macOS,variant=Mac Catalyst' was creating troubles
 // This map that converts from platforms to valid Xcodebuild destinations.
-const platformToDestination /*: Readonly<{[key: Platform]: Destination}> */ = {
+const platformToDestination /*: Readonly<Record<Platform, Destination>> */ = {
   ios: 'iOS',
   'ios-simulator': 'iOS Simulator',
   tvos: 'tvOS',
@@ -75,6 +75,11 @@ const cli = yargs
     describe:
       'Require Hermes headers when composing the ReactNativeHeaders XCFramework.',
   })
+  .option('mergeable', {
+    type: 'boolean',
+    describe:
+      'Build Release frameworks as mergeable libraries, which Xcode can merge into the app executable.',
+  })
   .help();
 
 /**
@@ -90,6 +95,7 @@ async function getCLIConfiguration() /*: Promise<?{
   destinations: ReadonlyArray<Destination>,
   identity: ?string,
   requireHermes: boolean,
+  mergeable: boolean,
 }> */ {
   // Run input parsing
   const argv = await cli.argv;
@@ -135,6 +141,7 @@ async function getCLIConfiguration() /*: Promise<?{
     destinations: resolvedPlatforms,
     identity: argv.identity,
     requireHermes: argv.requireHermes ?? false,
+    mergeable: argv.mergeable ?? false,
   };
 }
 

@@ -17,7 +17,7 @@ const TVEventHandler = require('../Components/TV/TVEventHandler').default;
 const Platform = require('./Platform').default;
 
 type BackPressEventName = 'backPress' | 'hardwareBackPress';
-type BackPressHandler = (event: HardwareBackPressEvent) => ?boolean;
+type BackPressHandler = (event: HardwareBackPressEvent) => ?boolean | void;
 
 function emptyFunction(): void {}
 

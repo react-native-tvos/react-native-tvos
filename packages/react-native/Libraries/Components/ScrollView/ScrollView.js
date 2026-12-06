@@ -31,6 +31,7 @@ import {
   VScrollContentViewNativeComponent,
   VScrollViewNativeComponent,
 } from '../../../src/private/components/scrollview/VScrollViewNativeComponents';
+import resolveAriaProps from '../../../src/private/components/view/resolveAriaProps';
 import AnimatedImplementation from '../../Animated/AnimatedImplementation';
 import FrameRateLogger from '../../Interaction/FrameRateLogger';
 import {findNodeHandle} from '../../ReactNative/RendererProxy';
@@ -420,9 +421,10 @@ export type ScrollViewPropsIOS = Readonly<{
    *   false.
    *
    * Note: With any value other than `'never'`, point-valued
-   * `contentContainerStyle` padding on edges where an inset applies is
-   * absorbed by the inset, instead of adding to it. See
-   * `contentContainerStyle`.
+   * `contentContainerStyle` padding on an edge with a safe area inset counts
+   * toward the inset, instead of adding to it. Along the scrollable axis, the
+   * padding still adds to an inset that includes a navigation bar, tab bar or
+   * toolbar. See `contentContainerStyle`.
    *
    * @default `'never'`
    * @platform ios
@@ -544,9 +546,11 @@ type ScrollViewBaseProps = Readonly<{
    * applied slightly differently than with a regular `<View>`:
    *
    * - Point values: If a system safe area inset applies on a given edge, the
-   *   **greater of** the `padding` or inset length will be applied. An edge
-   *   without an inset, such as the top of a ScrollView below a header, keeps
-   *   its full `padding`.
+   *   **greater of** the `padding` or inset length will be applied. Along the
+   *   scrollable axis, an inset that includes a navigation bar, tab bar or
+   *   toolbar is the exception: the `padding` adds to it, keeping its spacing
+   *   from the bar. An edge without an inset, such as the top of a ScrollView
+   *   below a custom header, keeps its full `padding`.
    * - Percentage values: Across the scrollable axis, used directly, overriding
    *   any safe area padding. Along it, the safe area inset still applies, and
    *   the `padding` adds to it.
@@ -854,8 +858,6 @@ type ScrollViewBaseProps = Readonly<{
    *
    * See [RefreshControl](docs/refreshcontrol.html).
    */
-  /* $FlowFixMe[unclear-type] - how to handle generic type without existential
-   * operator? */
   refreshControl?: ?React.MixedElement,
   children?: React.Node,
   /**
@@ -1157,7 +1159,6 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
         UIManager.measureLayout(
           nodeHandle,
           nullthrows(findNodeHandle<$FlowFixMe>(this)),
-          // $FlowFixMe[method-unbinding] added when improving typing for this parameters
           /* $FlowFixMe[incompatible-type] Error exposed after fixing this
            * typing unsoundness in flow */
           this._textInputFocusError,
@@ -1167,7 +1168,6 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
         nodeHandle.measureLayout(
           this._innerView.nativeInstance,
           this._inputMeasureAndScrollToKeyboard,
-          // $FlowFixMe[method-unbinding] added when improving typing for this parameters
           /* $FlowFixMe[incompatible-type] Error exposed after fixing this
            * typing unsoundness in flow */
           this._textInputFocusError,
@@ -1841,14 +1841,10 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
       this.props.contentContainerStyle,
     ];
     if (__DEV__ && this.props.style !== undefined) {
-      // $FlowFixMe[underconstrained-implicit-instantiation]
       const style = flattenStyle(this.props.style);
       const childLayoutProps = (
         ['alignItems', 'justifyContent'] as const
-      ).filter(
-        // $FlowFixMe[incompatible-use]
-        prop => style && style[prop] !== undefined,
-      );
+      ).filter(prop => style && style[prop] !== undefined);
       invariant(
         childLayoutProps.length === 0,
         'ScrollView child layout (' +
@@ -1883,7 +1879,6 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
           return (
             <StickyHeaderComponent
               key={key}
-              /* $FlowFixMe[incompatible-type] */
               ref={ref => this._setStickyHeaderRef(key, ref)}
               nextHeaderLayoutY={this._headerLayoutYs.get(
                 this._getKeyForIndex(nextIndex, children),
@@ -1950,7 +1945,7 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
     const {experimental_endDraggingSensitivityMultiplier, ...otherProps} =
       this.props;
     const props = {
-      ...otherProps,
+      ...resolveAriaProps(otherProps),
       alwaysBounceHorizontal,
       alwaysBounceVertical,
       style: StyleSheet.compose(baseStyle, this.props.style),
@@ -2048,7 +2043,6 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
             // Nested scroll should always be enabled to allow the child scroll view to handle events before passing them to the refresh control parent
             nestedScrollEnabled={props.nestedScrollEnabled ?? true}
             style={StyleSheet.compose(baseStyle, inner)}
-            // $FlowFixMe[incompatible-type] - Flow only knows element refs.
             ref={scrollViewRef}>
             {contentContainer}
           </NativeScrollView>,
@@ -2056,7 +2050,6 @@ class ScrollView extends React.Component<ScrollViewProps, ScrollViewState> {
       }
     }
     return (
-      // $FlowFixMe[incompatible-type] - Flow only knows element refs.
       <NativeScrollView {...props} ref={scrollViewRef}>
         {contentContainer}
       </NativeScrollView>
