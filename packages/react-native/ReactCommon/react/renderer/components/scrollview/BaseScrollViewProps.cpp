@@ -190,7 +190,7 @@ BaseScrollViewProps::BaseScrollViewProps(
           rawProps,
           "horizontal",
           sourceProps.horizontal,
-          true)),
+          false)),
       scrollEventThrottle(convertRawProp(
           context,
           rawProps,

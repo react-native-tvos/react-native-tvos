@@ -17,6 +17,12 @@
 #endif
 #import <React/View.h>
 
+#include <memory>
+
+namespace facebook::react {
+class ImageManager;
+} // namespace facebook::react
+
 NS_ASSUME_NONNULL_BEGIN
 
 #ifndef _RCT_VIEW_COMPONENT_VIEW_
@@ -81,6 +87,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSString *)scrollSnapAlign;
 #endif
+
+/**
+ * Used to load the `url()` entries of `backgroundImage`.
+ * Set by `RCTComponentViewRegistry` when it creates the view.
+ */
+- (void)setBackgroundImageManager:(std::shared_ptr<facebook::react::ImageManager>)imageManager;
 
 /**
  * Enforcing `call super` semantic for overridden methods from `RCTComponentViewProtocol`.

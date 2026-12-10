@@ -351,8 +351,11 @@ static inline UIViewAnimationOptions animationOptionsWithCurve(UIViewAnimationCu
 - (void)mountingTransactionDidMount:(const MountingTransaction &)transaction
                withSurfaceTelemetry:(const facebook::react::SurfaceTelemetry &)surfaceTelemetry
 {
-  [self _remountChildren];
+  // Adjust before clipping: clipping at the stale offset would detach an
+  // anchor that a large prepend pushed out of view, and the adjustment bails
+  // on a detached anchor.
   [self _adjustForMaintainVisibleContentPosition];
+  [self _remountChildren];
 }
 
 #pragma mark - RCTComponentViewProtocol
@@ -1321,6 +1324,8 @@ static inline UIViewAnimationOptions animationOptionsWithCurve(UIViewAnimationCu
 
 - (void)_prepareForMaintainVisibleScrollPosition
 {
+  _firstVisibleView = nil;
+
   const auto &props = static_cast<const ScrollViewProps &>(*_props);
   if (!props.maintainVisibleContentPosition || _avoidAdjustmentForMaintainVisibleContentPosition) {
     return;
