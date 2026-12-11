@@ -1414,8 +1414,11 @@ describe('scaffoldAll', () => {
     const depRoot = path.join(appRoot, 'node_modules', 'react-native-a');
     fs.mkdirSync(depRoot, {recursive: true});
     fs.writeFileSync(
-      path.join(depRoot, 'react-native.config.js'),
-      "module.exports = {spm: {dependencies: ['ghost-dep-that-is-not-installed']}};\n",
+      path.join(depRoot, 'package.json'),
+      JSON.stringify({
+        name: 'react-native-a',
+        swiftpmConfig: {dependencies: ['ghost-dep-that-is-not-installed']},
+      }),
     );
     writeAutolinkingJson({
       'react-native-a': {root: depRoot, platforms: {ios: {}}},
@@ -1429,7 +1432,7 @@ describe('scaffoldAll', () => {
       });
       expect(results.map(r => r.depName)).toEqual(['react-native-a']);
       expect(logSpy.mock.calls.map(call => call.join(' ')).join('\n')).toMatch(
-        /Transitive dependency expansion failed/,
+        /Transitive dependency expansion failed: .*unresolvable SwiftPM dependency 'ghost-dep-that-is-not-installed'/,
       );
     } finally {
       logSpy.mockRestore();
