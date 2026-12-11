@@ -44,12 +44,11 @@ mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 SCRIPT="simulator/rntester-$1-smoke.ad"
 EAS=(npx --yes eas-cli@latest)
-AGENT_DEVICE=("${EAS[@]}" simulator:exec npx --yes agent-device@latest)
+AGENT_DEVICE=("${EAS[@]}" simulator:exec npx --yes agent-device@0.22.1)
 TARGET=(--platform "$PLATFORM" --target tv)
 DIAGNOSTICS_DIR="$HOME/.agent-device/remote-diagnostics"
 SESSION_ID=""
 STARTED_MARKER="$(mktemp)"
-PARTS_DIR="$(mktemp -d)"
 
 cd "$PROJECT_DIR"
 exec > >(tee -a "$OUTPUT_DIR/runner.log") 2>&1
@@ -94,19 +93,31 @@ download_app_logs() {
   echo "The app logs of session $SESSION_ID were not available after $((attempt * 20))s." >&2
 }
 
-# Splits the script at "# screenshot <name>" lines. Each part starts with the script's context
-# line, and replays in the same agent-device session as the part before it.
-split_script() {
-  awk -v dir="$PARTS_DIR" '
-    NR == 1 { header = $0; part = 1; print header > (dir "/part-1.ad"); next }
-    /^# screenshot / {
-      print $3 > (dir "/screenshots")
-      part++
-      print header > (dir "/part-" part ".ad")
-      next
-    }
-    { print > (dir "/part-" part ".ad") }
-  ' "$SCRIPT"
+# Runs each command of the script as its own agent-device call, and takes a screenshot at each
+# "# screenshot <name>" line. The script is not replayed, because `replay` needs the
+# @agent-device/replay plugin on the session host, and the Android TV hosts do not have it.
+run_script() {
+  local line arg args
+  while IFS= read -r -u 3 line || [[ -n "$line" ]]; do
+    case "$line" in
+      "# screenshot "*)
+        "${AGENT_DEVICE[@]}" screenshot "$OUTPUT_DIR/${line#\# screenshot }.png" "${TARGET[@]}" < /dev/null
+        continue
+        ;;
+      "" | "#"* | "context "*)
+        continue
+        ;;
+    esac
+    args=()
+    while IFS= read -r -d '' arg; do
+      args+=("$arg")
+    done < <(printf '%s\n' "$line" | xargs printf '%s\0')
+    if ! "${AGENT_DEVICE[@]}" "${args[@]}" "${TARGET[@]}" < /dev/null; then
+      echo "Smoke test step failed: $line" >&2
+      "${AGENT_DEVICE[@]}" screenshot "$OUTPUT_DIR/failure.png" "${TARGET[@]}" < /dev/null || true
+      return 1
+    fi
+  done 3< "$SCRIPT"
 }
 
 reset_dotenv
@@ -118,18 +129,4 @@ SESSION_ID="$("${EAS[@]}" simulator:get --json --non-interactive |
 
 "${AGENT_DEVICE[@]}" install "$BUNDLE_ID" "$APP_PATH" "${TARGET[@]}"
 
-# Screenshots are taken between replays, because a screenshot step inside a remote replay saves
-# its file on the daemon host.
-split_script
-part=1
-while [[ -f "$PARTS_DIR/part-$part.ad" ]]; do
-  if ! "${AGENT_DEVICE[@]}" replay "$PARTS_DIR/part-$part.ad" "${TARGET[@]}"; then
-    "${AGENT_DEVICE[@]}" screenshot "$OUTPUT_DIR/failure.png" "${TARGET[@]}" || true
-    exit 1
-  fi
-  screenshot_name="$(sed -n "${part}p" "$PARTS_DIR/screenshots" 2> /dev/null || true)"
-  if [[ -n "$screenshot_name" ]]; then
-    "${AGENT_DEVICE[@]}" screenshot "$OUTPUT_DIR/$screenshot_name.png" "${TARGET[@]}"
-  fi
-  part=$((part + 1))
-done
+run_script
