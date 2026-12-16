@@ -39,6 +39,7 @@ const NavbarButton = ({
 }) => (
   <Pressable
     testID={testID}
+    accessibilityRole="button"
     onPress={handlePress}
     style={[styles.navButton, {backgroundColor: theme.BackgroundColor}]}>
     {({focused}) => {
