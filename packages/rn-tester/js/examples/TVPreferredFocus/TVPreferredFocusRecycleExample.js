@@ -82,18 +82,20 @@ function TVPreferredFocusRecycleExample(): React.Node {
       <View style={styles.group}>
         {mounted ? (
           <React.Fragment key={groupKey}>
-            {Array.from({length: groupSize}, (_, index) => (
-              <Item
-                key={index}
-                label={index === preferredIndex ? 'preferred' : `${index}`}
-                hasTVPreferredFocus={index === preferredIndex}
-                onFocus={
-                  index === preferredIndex
-                    ? () => setResult('focused')
-                    : undefined
-                }
-              />
-            ))}
+            {Array(groupSize)
+              .fill(0)
+              .map((_, index) => (
+                <Item
+                  key={index}
+                  label={index === preferredIndex ? 'preferred' : `${index}`}
+                  hasTVPreferredFocus={index === preferredIndex}
+                  onFocus={
+                    index === preferredIndex
+                      ? () => setResult('focused')
+                      : undefined
+                  }
+                />
+              ))}
           </React.Fragment>
         ) : null}
       </View>
