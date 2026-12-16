@@ -3,8 +3,7 @@ context platform=ios
 open com.meta.RNTester.localDevelopment --relaunch
 # Focus starts on the Components tab. Down presses sent before it has focus are dropped.
 wait 'role=button label="Components" focused=true' 30000
-# Four down presses pass the filter chips, the search field and the first row.
-tv-remote down
+# The filter chips are not below the Components tab, so three down presses pass the search field and the first row.
 tv-remote down
 tv-remote down
 tv-remote down
@@ -13,9 +12,7 @@ wait 'label="ActivityIndicator Animated loading indicators." focused=true' 5000
 tv-remote select
 wait text "Default (small, white)" 15000
 # screenshot 02-example
-# The first menu press moves focus to the tab bar; the second goes back to the list.
-tv-remote menu
-wait 'role=button label="Components" focused=true' 5000
+# The menu press goes back to the list.
 tv-remote menu
 wait text "Recently Viewed" 15000
 # screenshot 03-back-to-list
