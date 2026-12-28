@@ -335,6 +335,18 @@ export type ViewPropsAndroid = Readonly<{
   renderToHardwareTextureAndroid?: ?boolean,
 
   /**
+   * With `removeClippedSubviews`, how far outside the visible area, in dp, a
+   * subview may be and still stay attached. Use it when subviews are drawn
+   * outside their layout box, e.g. translated into view by a scroll-linked
+   * animation, so they are not detached while visible.
+   *
+   * @default `0`
+   *
+   * @platform android
+   */
+  removeClippedSubviewsMargin?: ?number,
+
+  /**
    * Indicates whether this `View` should be focusable with a non-touch input device, eg. receive focus with a hardware keyboard.
    * See https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/tabindex
    * for more details.

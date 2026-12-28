@@ -239,6 +239,7 @@ const validAttributesForNonEventProps = {
   shadowColor: colorAttribute,
   zIndex: true,
   renderToHardwareTextureAndroid: true,
+  removeClippedSubviewsMargin: true,
   testID: true,
   nativeID: true,
   id: true,

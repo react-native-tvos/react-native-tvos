@@ -118,6 +118,21 @@ public open class ReactViewGroup public constructor(context: Context?) :
   public var hasTVPreferredFocus: Boolean = false
 
   /**
+   * With [removeClippedSubviews], how far outside the clipping rect, in pixels, a child may be and
+   * stay attached: children drawn outside their layout box, e.g. translated, stay visible.
+   */
+  internal var clippingMargin: Int = 0
+    set(value) {
+      if (field == value) {
+        return
+      }
+      field = value
+      if (_removeClippedSubviews) {
+        updateClippingRect()
+      }
+    }
+
+  /**
    * This listener will be set for child views when `removeClippedSubview` property is enabled. When
    * children layout is updated, it will call [updateSubviewClipStatus] to notify parent view about
    * that fact so that view can be attached/detached if necessary.
@@ -217,6 +232,7 @@ public open class ReactViewGroup public constructor(context: Context?) :
     clipChildren = false
 
     _removeClippedSubviews = false
+    clippingMargin = 0
     inSubviewClippingLoop = false
     allChildren = null
     allChildrenCount = 0
@@ -644,6 +660,10 @@ public open class ReactViewGroup public constructor(context: Context?) :
     inSubviewClippingLoop = true
     var clippedSoFar = 0
     for (i in 0..<allChildrenCount) {
+      // Clipping a child can synchronously remove children from this view, shrinking allChildren.
+      if (i >= allChildrenCount) {
+        break
+      }
       try {
         updateSubviewClipStatus(clippingRect, i, clippedSoFar, excludedViewsSet)
       } catch (ex: IndexOutOfBoundsException) {
@@ -660,6 +680,9 @@ public open class ReactViewGroup public constructor(context: Context?) :
             "Invalid clipping state. i=$i clippedSoFar=$clippedSoFar count=$childCount allChildrenCount=$allChildrenCount recycleCount=$recycleCount realClippedSoFar=$realClippedSoFar uniqueViewsCount=${uniqueViews.size} excludedViews=${excludedViewsSet?.size ?: 0}",
             ex,
         )
+      }
+      if (i >= allChildrenCount) {
+        break
       }
       if (isViewClipped(childArray[i], i)) {
         clippedSoFar++
@@ -682,7 +705,7 @@ public open class ReactViewGroup public constructor(context: Context?) :
     assertOnUiThread()
 
     val child = checkNotNull(allChildren?.get(idx))
-    val intersects = clippingRect.intersects(child.left, child.top, child.right, child.bottom)
+    val intersects = intersectsClippingRect(clippingRect, child)
     var needUpdateClippingRecursive = false
 
     // We never want to clip children that are being animated, as this can easily break layout :
@@ -730,6 +753,16 @@ public open class ReactViewGroup public constructor(context: Context?) :
     }
   }
 
+  private fun intersectsClippingRect(clippingRect: Rect, child: View): Boolean {
+    val margin = clippingMargin
+    return clippingRect.intersects(
+        child.left - margin,
+        child.top - margin,
+        child.right + margin,
+        child.bottom + margin,
+    )
+  }
+
   public fun updateSubviewClipStatus(subview: View) {
     if (!_removeClippedSubviews || parent == null) {
       return
@@ -739,8 +772,7 @@ public open class ReactViewGroup public constructor(context: Context?) :
     val allChildren = checkNotNull(allChildren)
 
     // do fast check whether intersect state changed
-    val intersects =
-        clippingRect.intersects(subview.left, subview.top, subview.right, subview.bottom)
+    val intersects = intersectsClippingRect(clippingRect, subview)
 
     // If it was intersecting before, should be attached to the parent
     val oldIntersects = !isViewClipped(subview, null)
@@ -968,6 +1000,16 @@ public open class ReactViewGroup public constructor(context: Context?) :
     }
 
     super.onViewRemoved(child)
+    redrawIfBoundsEmpty()
+  }
+
+  private fun redrawIfBoundsEmpty() {
+    if ((width > 0 && height > 0) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+      return
+    }
+    // Android drops invalidates of empty-bounds views; a stale display list draws reused children.
+    invalidate()
+    parent?.onDescendantInvalidated(this, this)
   }
 
   private fun checkViewClippingTag(child: View, expectedTag: Boolean) {

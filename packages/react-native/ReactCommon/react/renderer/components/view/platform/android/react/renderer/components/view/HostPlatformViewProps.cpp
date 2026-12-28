@@ -42,12 +42,6 @@ HostPlatformViewProps::HostPlatformViewProps(
           "nativeForegroundAndroid",
           sourceProps.nativeForeground,
           {})),
-      focusable(convertRawProp(
-          context,
-          rawProps,
-          "focusable",
-          sourceProps.focusable,
-          {})),
       hasTVPreferredFocus(convertRawProp(
           context,
           rawProps,
@@ -95,6 +89,12 @@ HostPlatformViewProps::HostPlatformViewProps(
           rawProps,
           "renderToHardwareTextureAndroid",
           sourceProps.renderToHardwareTextureAndroid,
+          {})),
+      removeClippedSubviewsMargin(convertRawProp(
+          context,
+          rawProps,
+          "removeClippedSubviewsMargin",
+          sourceProps.removeClippedSubviewsMargin,
           {})),
       screenReaderFocusable(convertRawProp(
           context,
@@ -161,12 +161,12 @@ void HostPlatformViewProps::setProp(
     RAW_SET_PROP_SWITCH_CASE_BASIC(elevation);
     RAW_SET_PROP_SWITCH_CASE(nativeBackground, "nativeBackgroundAndroid");
     RAW_SET_PROP_SWITCH_CASE(nativeForeground, "nativeForegroundAndroid");
-    RAW_SET_PROP_SWITCH_CASE_BASIC(focusable);
     RAW_SET_PROP_SWITCH_CASE_BASIC(hasTVPreferredFocus);
     RAW_SET_PROP_SWITCH_CASE_BASIC(scrollSnapAlign);
     RAW_SET_PROP_SWITCH_CASE_BASIC(scrollSnapOffset);
     RAW_SET_PROP_SWITCH_CASE_BASIC(needsOffscreenAlphaCompositing);
     RAW_SET_PROP_SWITCH_CASE_BASIC(renderToHardwareTextureAndroid);
+    RAW_SET_PROP_SWITCH_CASE_BASIC(removeClippedSubviewsMargin);
     RAW_SET_PROP_SWITCH_CASE_BASIC(screenReaderFocusable);
     RAW_SET_PROP_SWITCH_CASE_BASIC(nextFocusDown);
     RAW_SET_PROP_SWITCH_CASE_BASIC(nextFocusForward);
@@ -590,6 +590,10 @@ folly::dynamic HostPlatformViewProps::getDiffProps(
   if (renderToHardwareTextureAndroid !=
       oldProps->renderToHardwareTextureAndroid) {
     result["renderToHardwareTextureAndroid"] = renderToHardwareTextureAndroid;
+  }
+
+  if (removeClippedSubviewsMargin != oldProps->removeClippedSubviewsMargin) {
+    result["removeClippedSubviewsMargin"] = removeClippedSubviewsMargin;
   }
 
   if (screenReaderFocusable != oldProps->screenReaderFocusable) {
